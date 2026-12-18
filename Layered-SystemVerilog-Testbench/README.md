@@ -1,69 +1,96 @@
-# APB Verification Methodologies
+# APB Protocol Verification – Layered SystemVerilog Testbench
 
 ## Overview
 
-This repository explores two different verification approaches for an AMBA APB master-slave design using SystemVerilog:
+This project implements a **layered SystemVerilog testbench** to verify an AMBA APB4 master-slave design.
 
-1. **Layered SystemVerilog Testbench** – A modular testbench developed using transaction-based components such as generator, driver, monitor, scoreboard, functional coverage and assertions.
+The testbench follows a modular verification architecture consisting of a transaction generator, driver, monitor, scoreboard, functional coverage, and SystemVerilog Assertions (SVA).
 
-2. **UVM-Based Verification Testbench** – A reusable component-oriented verification environment developed using Universal Verification Methodology (UVM), incorporating sequences, sequencer, driver, monitor, scoreboard, functional coverage and assertions.
+It generates directed and constrained-random APB transactions to verify read and write operations, register accesses, byte-strobe functionality, and error responses.
 
-Both approaches use the same APB master and slave RTL, allowing the verification methodologies to be explored independently while maintaining a common Design Under Test (DUT).
+## Design Under Test (DUT)
 
-## Repository Structure
+The design consists of an APB master and an APB slave with four memory-mapped registers:
 
-```text
-APB-Verification-Methodologies/
-│
-├── README.md
-│
-├── RTL/
-│   └── design.sv
-│
-├── Layered-SystemVerilog-Testbench/
-│   ├── README.md
-│   ├── tb/
-│   └── results/
-│
-└── UVM-APB-Verification/
-    ├── README.md
-    ├── tb/
-    └── results/
-```
+| Register | Address | Access     |
+| -------- | ------- | ---------- |
+| CTRL     | 0x00    | Read/Write |
+| STATUS   | 0x04    | Read-only  |
+| DATA     | 0x08    | Read/Write |
+| CONFIG   | 0x0C    | Read/Write |
 
-## Verification Approaches
+The design supports:
 
-### 1. Layered SystemVerilog Testbench
+- APB setup and access phases.
+- Wait-state handling through PREADY.
+- Byte-level write control using PSTRB.
+- Error responses through PSLVERR.
+- Back-to-back transfers.
 
-A modular SystemVerilog testbench implementing transaction generation, stimulus driving, monitoring, scoreboard-based checking, functional coverage and SystemVerilog Assertions.
+## Verification Architecture
 
-[View Layered SystemVerilog Testbench](./Layered-SystemVerilog-Testbench/README.md)
+The layered testbench consists of the following components:
 
-### 2. UVM-Based APB Verification Testbench
+- **Transaction:** Represents APB read and write transactions.
+- **Generator:** Generates directed and constrained-random transactions.
+- **Driver:** Drives transaction signals to the DUT through the APB interface.
+- **Monitor:** Observes APB bus activity and collects completed transactions.
+- **Scoreboard:** Maintains an expected register model and compares expected and actual read data.
+- **Coverage:** Tracks address/direction combinations, PSTRB, and PSLVERR coverage.
+- **Assertions:** Checks selected APB protocol conditions.
+- **Environment:** Instantiates and connects verification components using mailboxes.
 
-A UVM-based verification environment using sequences, sequencer, driver, monitor, agent, scoreboard and subscriber-based functional coverage, along with SystemVerilog Assertions.
+## Verification Scenarios
 
-[View UVM-Based APB Verification Testbench](./UVM-APB-Verification/README.md)
+The testbench exercises:
 
-## Design Under Test
+- APB read and write transactions.
+- Accesses to all four memory-mapped registers.
+- Byte-strobe-controlled writes to the DATA register.
+- Read-only register write error handling.
+- Invalid address error handling.
+- Constrained-random transaction generation.
+- Back-to-back APB transfers.
 
-The shared APB design consists of:
+## Simulation Results
 
-- APB Master
-- APB Slave
-- Memory-mapped registers: CTRL, STATUS, DATA and CONFIG
-- Read and write operations
-- Byte-level write strobes
-- Error response generation
-- Wait-state handling
+The testbench was simulated using Synopsys VCS through EDA Playground.
 
-The RTL implementation is available in the `RTL/` directory.
+### Transaction Summary
+
+| Metric                 | Result |
+| ---------------------- | -----: |
+| Transactions generated |    500 |
+| Transactions checked   |    500 |
+| Passed transactions    |    500 |
+| Failed transactions    |      0 |
+| Test status            |   PASS |
+
+### Functional Coverage
+
+| Coverage Metric         | Result |
+| ----------------------- | -----: |
+| PADDR × PWRITE coverage |   100% |
+| PSTRB coverage          |   100% |
+| PSLVERR coverage        |   100% |
+
+*These percentages represent the coverage metrics implemented in this testbench and reported by the simulation.*
+
+## Results and Waveforms
+
+The `results/` directory contains:
+
+- APB waveform showing protocol signal activity.
+- Scoreboard output showing expected-versus-actual comparisons.
+- Final transaction summary and coverage report.
 
 ## Tools and Technologies
 
 - SystemVerilog
-- Universal Verification Methodology (UVM 1.2)
 - Synopsys VCS
 - EDA Playground
+- EPWave
 - SystemVerilog Assertions (SVA)
 - Functional Coverage
+
+
